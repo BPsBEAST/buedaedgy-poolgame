@@ -1,9 +1,14 @@
 'use strict';
 const P=window.Pool,U=window.UI,{el,box,btn,icon,heading,panel,back,mount}=U,stage=document.querySelector('#stage');
 let stopCurrent=()=>{},mode='local',human=0,difficulty=2,localState=null,match=null,epoch=0,botTimer=0,botWorker=null;
-function playMode(v){document.body.classList.toggle('playing',v);document.documentElement.classList.toggle('pool-playing',v);document.querySelector('meta[name=theme-color]').content=v?'#0c1115':'#08090b';syncViewport()}
-function syncViewport(){const v=window.PoolViewport.measure(window,document),style=document.documentElement.style;if(v.height>0&&Number.isFinite(v.height)){style.setProperty('--pool-available-height',Math.floor(v.height)+'px');style.setProperty('--pool-available-width',Math.floor(v.width)+'px');style.setProperty('--pool-viewport-top',Math.floor(v.top)+'px');style.setProperty('--pool-viewport-left',Math.floor(v.left)+'px');document.documentElement.classList.toggle('pool-short',v.height<=370);document.documentElement.classList.toggle('pool-tiny',v.height<=300)}}
-window.addEventListener('resize',syncViewport,{passive:true});window.visualViewport?.addEventListener('resize',syncViewport,{passive:true});window.visualViewport?.addEventListener('scroll',syncViewport,{passive:true});syncViewport();
+const landscapeLayout=matchMedia('(orientation:landscape) and (max-height:560px) and (max-width:1200px)');
+function playMode(v){document.body.classList.toggle('playing',v);document.documentElement.classList.toggle('pool-playing',v);document.querySelector('meta[name=theme-color]').content=v?'#0c1115':'#08090b';syncViewport();if(v&&landscapeLayout.matches)window.scrollTo(0,0)}
+function syncViewport(){const v=window.PoolViewport.measure(window,document),root=document.documentElement,style=root.style;if(v.height>0&&Number.isFinite(v.height)&&v.width>0&&Number.isFinite(v.width)){
+ for(const [key,value] of [['--pool-available-height',Math.floor(v.height)+'px'],['--pool-available-width',Math.floor(v.width)+'px']])if(style.getPropertyValue(key)!==value)style.setProperty(key,value);
+ root.classList.toggle('pool-short',v.height<=370);root.classList.toggle('pool-tiny',v.height<=300);
+}}
+window.addEventListener('resize',syncViewport,{passive:true});window.visualViewport?.addEventListener('resize',syncViewport,{passive:true});
+landscapeLayout.addEventListener?.('change',()=>{syncViewport();if(document.body.classList.contains('playing')&&landscapeLayout.matches)window.scrollTo(0,0)});syncViewport();
 function choice(title,desc,ic,fn){let b=btn('',fn,'choice');b.append(icon(ic,'choiceIcon'),icon('arrow','arrow'),el('strong',title),el('span',desc));return b}
 function stop(){epoch++;clearTimeout(botTimer);botWorker?.terminate();botWorker=null;stopCurrent();stopCurrent=()=>{};match?.dispose();match=null}
 function home(){stop();playMode(false);mount(stage,box('',heading('Escolhe o modo','A mesa está pronta.'),box('choices',choice('Local.','Amigo ou computador','phone',setup),choice('Online.','Sala privada · 1 contra 1','users',()=>window.openPoolOnline(stage,home)))))}

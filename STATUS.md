@@ -15,3 +15,8 @@ Repo novo BPsBEAST/buedaedgy-poolgame, main. Referências: OS AGENTS.md, START_H
 - Fundo contínuo no documento, área da partida e cabeçalho, com cor do Chrome/Safari alinhada. Layout de jogo sem transformação de entrada.
 - Barra de força com captura de pointer, fallback touch não passivo para WebKit, clique direto e suporte ao input nativo/teclado. Controlos à frente do Canvas e painel sem scroll; compactação segundo altura visível medida.
 - Testes de coordenadas, eventos táteis, estado desativado e viewport. Validação num iPhone físico ainda pendente.
+
+## Correção de hit-testing horizontal
+- Removido o posicionamento fixo do main, a compensação manual de offset do visualViewport e o segundo ajuste de posição/tamanho do canvas. O jogo ocupa uma única grelha no fluxo normal; a altura visível apenas limita o tamanho. Sem transformações dos botões durante toque horizontal.
+- Conversão de apontar usa o retângulo real e proporção exata do backing store do canvas, sem misturar coordenadas do ecrã/viewport. Retrato e motor de jogo mantidos.
+- Testes de coordenadas fracionárias, offsets Safari e dimensões; validação WebKit em dispositivo físico pendente.

@@ -213,21 +213,27 @@ html,body{height:100%;margin:0}body{display:flex;flex-direction:column;min-heigh
   .pocketOptions button{min-height:19px}
 }
 
-/* Safety fit: a webview/Safari may report a layout viewport taller than the visible area. */
+/* The landscape match stays in the document's normal flex flow.
+   Safari handles browser chrome and hit-testing, without fixed coordinates. */
 @media (orientation:landscape) and (max-height:560px) and (max-width:1200px){
-  body.playing main{
-    position:fixed;inset:auto;top:var(--pool-viewport-top,0px);left:var(--pool-viewport-left,0px);
-    margin:0;flex:none;box-sizing:border-box;width:min(100vw,var(--pool-available-width,100vw));
+  html.pool-playing{overflow:hidden;overscroll-behavior:none}
+  body.playing{
     height:var(--pool-available-height,100dvh);
-    max-height:var(--pool-available-height,100dvh);overflow:hidden;
-    padding:3px max(5px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left));
+    height:min(100dvh,var(--pool-available-height,100dvh));
+    max-height:var(--pool-available-height,100dvh);
+    min-height:0;overflow:hidden;overscroll-behavior:none;
+  }
+  body.playing main{
+    position:static;inset:auto;margin:0 auto;flex:1 1 0;
+    box-sizing:border-box;width:min(100%,var(--pool-available-width,100%));
+    height:auto;max-height:100%;min-height:0;overflow:hidden;
+    padding:max(3px,env(safe-area-inset-top)) max(5px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left));
   }
   .playing #stage,.poolMatch{width:100%;height:100%;min-height:0;max-height:100%}
   .poolMatch{grid-template-rows:auto minmax(0,1fr)}
   .poolTableArea{min-height:0;height:100%;max-height:100%;overflow:hidden}
-  .poolCanvas{inset:auto;top:0;left:0;right:auto;bottom:auto;max-width:100%;max-height:100%;object-fit:contain}
+  .poolCanvas{inset:0;width:100%;height:100%;max-width:100%;max-height:100%}
 }
-
 
 /* One continuous background, including the visual viewport offset and Safari safe areas. */
 html.pool-playing,html.pool-playing body,html.pool-playing main{background:#0c1115}
@@ -244,7 +250,11 @@ html.pool-playing,html.pool-playing body,html.pool-playing main{background:#0c11
   .playing .poolTableArea{z-index:0}
   .playing .poolBottom{overflow:visible;justify-content:center;touch-action:manipulation}
   .playing .poolControls{width:100%}
-  .playing .poolControls button,.playing .utilityRow button{transform:none}
+  .playing .poolControls button,.playing .utilityRow button,.playing .pocketOptions button{
+    transform:none;scale:1;translate:none;transition:background-color .15s,box-shadow .15s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .playing .poolControls button:active,.playing .utilityRow button:active,.playing .pocketOptions button:active{transform:none;scale:1;translate:none}
   .playing .powerControl input[type=range]{min-height:36px;height:36px}
   /* Use measured visible height, not just CSS layout viewport height. */
   .pool-short .playing .poolBottom{gap:4px;justify-content:center}
