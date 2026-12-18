@@ -11,6 +11,7 @@ if(op==='start'||op==='restart'){if(!host||r.players.length!==2||(op==='start'?r
 if(r.phase!=='match'||r.state.phase!=='play'||r.settleUntil>now)throw Error('Aguarda o fim da tacada.');if(op==='resign')return {...n,state:{...r.state,phase:'end',winner:1-i,reason:'Desistência'},replay:null};
 if(i!==r.state.turn)throw Error('Não é a tua vez.');
 if(op==='place'){return {...n,state:P.place(r.state,p.x,p.y),replay:null}}
-if(op==='shoot'){if(typeof p.angle!=='number'||typeof p.power!=='number')throw Error('Tacada inválida.');const req={angle:p.angle,power:p.power,pocket:p.pocket},f=P.shoot(r.state,req),duration=Math.ceil(f.steps/240*1000/1.35);return {...n,state:f.state,replay:{before:r.state,req,shotNo:f.state.shotNo,startedAt:now,duration},settleUntil:now+duration+270}}
+if(op==='shoot'){if(typeof p.angle!=='number'||typeof p.power!=='number')throw Error('Tacada inválida.');const req={angle:p.angle,power:p.power,pocket:p.pocket},f=P.shoot(r.state,req),duration=Math.ceil(f.steps/240*1000/1.35);return {...n,state:f.state,replay:{before:r.state,req,shotNo:f.state.shotNo,startedAt:now,duration},settleUntil:now+duration+550}}
 throw Error('Operação inválida.')}
 module.exports={create,join,view,apply};
+

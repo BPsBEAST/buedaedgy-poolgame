@@ -1,6 +1,7 @@
 'use strict';
 window.PoolTable=function(canvas,handlers={}){
 const P=window.Pool,ctx=canvas.getContext('2d'),W=P.W,H=P.H,R=P.R,OUT=64,BW=W+OUT*2,BH=H+OUT*2;
+const art=window.PoolBallArt.create(P.ballColor,window.PoolReplay.matrix);
 let state=null,balls=[],angle=0,power=.55,called=null,enabled=false,placing=false,preview=null,anim=false,vertical=false,scale=1,cx=0,cy=0,dirty=true,raf=0,background=null,dpr=1;
 function roundRect(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r)}
 function grad(c,x,y,x2,y2,stops){const g=c.createLinearGradient(x,y,x2,y2);stops.forEach(([p,color])=>g.addColorStop(p,color));return g}
@@ -24,15 +25,20 @@ function drawBackground(){const c=document.createElement('canvas');c.width=BW*2;
  g.strokeStyle='#d5ead61b';g.lineWidth=1;g.beginPath();g.moveTo(250,0);g.lineTo(250,H);g.stroke();g.beginPath();g.arc(250,H/2,80,Math.PI/2,3*Math.PI/2);g.stroke();for(const x of [250,750]){g.beginPath();g.arc(x,H/2,2.4,0,Math.PI*2);g.fillStyle='#e7e7d586';g.fill()}
  // Leather pockets, recessed black interior with a graphite ring.
  P.POCKETS.forEach(([x,y],i)=>{const mid=i===1||i===4,r=mid?30:31;g.save();g.translate(x,y);const ring=g.createRadialGradient(-4,-5,2,0,0,r+8);ring.addColorStop(0,'#05080b');ring.addColorStop(.68,'#050709');ring.addColorStop(.81,'#141a20');ring.addColorStop(.92,'#654f38');ring.addColorStop(1,'#26201b');g.beginPath();g.arc(0,0,r+6,0,Math.PI*2);g.fillStyle=ring;g.fill();g.beginPath();g.arc(0,0,r-4,0,Math.PI*2);g.fillStyle='#060b0d';g.fill();g.strokeStyle='#000';g.lineWidth=2;g.stroke();g.beginPath();g.arc(0,0,r+2,.2,Math.PI*1.55);g.strokeStyle='#b8aa8840';g.lineWidth=2;g.stroke();g.restore()});return c}
-function shadeBall(b){if(b.potted)return;const {x,y,n}=b,col=P.ballColor(n);ctx.save();ctx.translate(x,y);const sinkScale=b.sinkScale??1;ctx.scale(sinkScale,sinkScale);ctx.globalAlpha*=b.opacity??1;
- ctx.shadowColor='#0009';ctx.shadowBlur=5;ctx.shadowOffsetX=2;ctx.shadowOffsetY=4;ctx.beginPath();ctx.arc(0,0,R,0,Math.PI*2);ctx.fillStyle=n===0||n>8?'#f5f0e2':col;ctx.fill();ctx.shadowBlur=0;ctx.shadowOffsetX=ctx.shadowOffsetY=0;
- ctx.save();ctx.clip();if(n>8){ctx.fillStyle=col;ctx.fillRect(-R,-R*.53,R*2,R*1.06)}const spherical=ctx.createRadialGradient(-R*.35,-R*.43,0,0,0,R);spherical.addColorStop(0,'#ffffff8c');spherical.addColorStop(.43,'#ffffff12');spherical.addColorStop(.72,'#0000000c');spherical.addColorStop(1,'#00000089');ctx.fillStyle=spherical;ctx.fillRect(-R,-R,R*2,R*2);
- if(n!==0){ctx.beginPath();ctx.arc(1.3,1.3,5.8,0,Math.PI*2);ctx.fillStyle='#f9f6ec';ctx.fill();ctx.fillStyle='#14191b';ctx.font='700 '+(n>9?7.2:8.6)+'px Arial,sans-serif';ctx.textBaseline='middle';ctx.textAlign='center';ctx.fillText(String(n),1.3,1.7)}ctx.beginPath();ctx.ellipse(-4.6,-5.7,3.8,1.8,-.4,0,Math.PI*2);ctx.fillStyle='#ffffff86';ctx.fill();ctx.restore();ctx.beginPath();ctx.arc(0,0,R-.35,0,Math.PI*2);ctx.strokeStyle='#1b252958';ctx.lineWidth=.8;ctx.stroke();ctx.restore()}
+function shadeBall(b){if(b.potted)return;const {x,y,n}=b,depth=b.depth??0;ctx.save();
+ // Once under the leather lip, only the opening can reveal the descending ball.
+ if(b.pocket&&b.sinkProgress>=.28){const [px,py]=b.pocket;ctx.beginPath();ctx.arc(px,py,27,0,Math.PI*2);ctx.clip()}
+ ctx.translate(x,y);const sinkScale=b.sinkScale??1;ctx.scale(sinkScale,sinkScale);ctx.globalAlpha*=b.opacity??1;
+ ctx.shadowColor='#0009';ctx.shadowBlur=5*(1-depth);ctx.shadowOffsetX=2*(1-depth);ctx.shadowOffsetY=4*(1-depth);
+ ctx.drawImage(art.sprite(n,b.rotation),-R,-R,R*2,R*2);ctx.shadowBlur=0;ctx.shadowOffsetX=ctx.shadowOffsetY=0;
+ if(depth>0){ctx.beginPath();ctx.arc(0,0,R,0,Math.PI*2);ctx.fillStyle='rgba(0,0,0,'+(.78*depth)+')';ctx.fill()}
+ ctx.restore()}
 function render(){dirty=false;const w=canvas.width,h=canvas.height;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,w,h);ctx.translate(cx,cy);ctx.scale(scale,scale);if(vertical)ctx.rotate(Math.PI/2);ctx.translate(-W/2,-H/2);ctx.drawImage(background,-OUT,-OUT,BW,BH);
  if(state&&!anim&&called!==null){let [x,y]=P.POCKETS[called];ctx.beginPath();ctx.arc(x,y,35,0,Math.PI*2);ctx.lineWidth=3;ctx.strokeStyle='#f5cb6b';ctx.stroke()}
  if(state&&!anim&&enabled&&!placing){const c=P.cue(state),ray=P.ray(state,angle);if(ray){ctx.save();ctx.lineWidth=1.7;ctx.strokeStyle='#f4efe4b8';ctx.setLineDash([6,8]);ctx.beginPath();ctx.moveTo(c.x+Math.cos(angle)*R,c.y+Math.sin(angle)*R);ctx.lineTo(ray.x,ray.y);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(ray.x,ray.y,R,0,Math.PI*2);ctx.strokeStyle='#ededc6b0';ctx.stroke();if(ray.object){const o=ray.object;ctx.beginPath();ctx.moveTo(o.x+o.dx*R,o.y+o.dy*R);ctx.lineTo(o.x+o.dx*92,o.y+o.dy*92);ctx.strokeStyle=P.legalTarget(state,ray.hit)?'#f2efe9b6':'#ff9191bc';ctx.stroke();ctx.beginPath();ctx.moveTo(ray.x,ray.y);ctx.lineTo(ray.x+(-o.dy)*45,ray.y+o.dx*45);ctx.strokeStyle='#e8f4e946';ctx.stroke()}ctx.restore();
  ctx.save();ctx.translate(c.x,c.y);ctx.rotate(angle);const gap=R+15+power*24,length=310;ctx.shadowColor='#0008';ctx.shadowBlur=5;ctx.shadowOffsetY=3;ctx.beginPath();ctx.moveTo(-gap,-2);ctx.lineTo(-gap-length,-6);ctx.lineTo(-gap-length,6);ctx.lineTo(-gap,2);ctx.closePath();ctx.fillStyle=grad(ctx,0,-6,0,6,[[0,'#65432e'],[.25,'#d7b17d'],[.52,'#efd2a0'],[1,'#6d4b31']]);ctx.fill();ctx.shadowBlur=0;ctx.shadowOffsetY=0;ctx.fillStyle='#20262b';ctx.fillRect(-gap-length,-5.6,95,11.2);ctx.fillStyle='#9c865d';ctx.fillRect(-gap-length+92,-5.4,4,10.8);ctx.fillStyle='#e4e6d9';ctx.fillRect(-gap-9,-2.8,9,5.6);ctx.fillStyle='#70a7c7';ctx.fillRect(-gap,-2.1,3,4.2);ctx.restore()}}
- balls.forEach(shadeBall);
+ balls.filter(b=>!b.pocket).forEach(shadeBall);
+ balls.filter(b=>b.pocket).forEach(shadeBall);
  if(placing&&enabled){const p=preview||{x:250,y:250};if(!p){}else{ctx.save();ctx.globalAlpha=.72;shadeBall({n:0,x:p.x,y:p.y,potted:false});ctx.globalAlpha=1;ctx.beginPath();ctx.arc(p.x,p.y,R+6,0,Math.PI*2);ctx.lineWidth=2;ctx.strokeStyle=P.positionOK(state,p.x,p.y)?'#a6e2b9':'#f38989';ctx.stroke();ctx.restore()}}
  if(state&&!anim&&enabled&&P.onEight(state)&&called===null){P.POCKETS.forEach(([x,y],i)=>{ctx.beginPath();ctx.arc(x,y,35,0,Math.PI*2);ctx.strokeStyle='#f5cb6b9c';ctx.lineWidth=2;ctx.setLineDash([5,5]);ctx.stroke();ctx.setLineDash([]);ctx.save();ctx.translate(x,y);if(vertical)ctx.rotate(-Math.PI/2);ctx.fillStyle='#f5cb6b';ctx.font='700 17px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(i+1),0,0);ctx.restore()})}
 }
@@ -49,3 +55,4 @@ let pointer=null;canvas.addEventListener('pointerdown',e=>{if(!enabled||anim||e.
 canvas.addEventListener('pointermove',e=>{if(e.pointerId===pointer||e.pointerType==='mouse'&&placing)aimAt(world(e))});const release=e=>{if(pointer===e.pointerId)pointer=null};canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release);canvas.addEventListener('lostpointercapture',release);
  return {update(s,opts={}){state=s;balls=opts.balls||s.balls;angle=opts.angle??angle;power=opts.power??power;called=opts.called??null;enabled=!!opts.enabled;placing=s.ballInHand;anim=!!opts.anim;canvas.classList.toggle('aimable',enabled&&!anim);invalidate()},dispose(){ro.disconnect();layout?.removeEventListener('animationend',resize);window.removeEventListener('resize',resize);window.visualViewport?.removeEventListener('resize',resize);window.visualViewport?.removeEventListener('scroll',resize);landscapeQuery.removeEventListener?.('change',resize);cancelAnimationFrame(raf)}};
 };
+
