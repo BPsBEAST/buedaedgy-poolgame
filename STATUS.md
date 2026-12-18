@@ -11,3 +11,6 @@ Terminologia de bilhar em PT-PT: Dar tacada, embolsar, buraco; interface, regras
 
 ## v0.1.2 — Modo horizontal móvel
 Layout exclusivo para ecrãs horizontais baixos: cabeçalho ocultado durante a partida, jogadores compactos no topo, mesa máxima à esquerda e força/mira/tacada/utilitários à direita. Botões, seleção de buraco e mensagens adaptados a alturas pequenas. CSS apenas; motor e JS intactos. Validação visual em dispositivo físico pendente.
+
+## v0.1.3 — Ajuste horizontal e queda das bolas
+Altura real do viewport visível, área da mesa isolada, controlos compactados e utilitários num único menu em modo horizontal. A bola agora desloca-se ao centro do buraco e encolhe/desvanece progressivamente por cerca de 220 ms, sem alterar a física. Eventos de bolas embolsadas são preservados na gravação. Testes do replay visual e motor em Node; validação em ecrã físico pendente.

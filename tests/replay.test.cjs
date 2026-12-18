@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict'),P=require('../engine'),V=require('../replay');
+const result=P.shoot(P.start(),{angle:0,power:.9},true);
+const event=result.events.find(e=>e.type==='pot');assert(event);
+const v=V.create(result.frames,result.events,P.POCKETS),tick=event.step/4;
+let initial=v.ballsAt(tick).find(b=>b.n===event.n);assert.equal(initial.potted,false);assert.equal(initial.sinkScale,1);
+let middle=v.ballsAt(tick+V.SINK_TICKS/2).find(b=>b.n===event.n);assert.equal(middle.potted,false);assert(middle.sinkScale<1&&middle.sinkScale>0);assert(middle.opacity<1&&middle.opacity>0);
+const center=P.POCKETS[event.pocket];assert(Math.hypot(middle.x-center[0],middle.y-center[1])<Math.hypot(initial.x-center[0],initial.y-center[1]));
+assert(v.ballsAt(tick+V.SINK_TICKS).find(b=>b.n===event.n).potted);assert(v.endTick>=tick+V.SINK_TICKS);
+const fake=[[[0,10,10,0]],[[0,15,15,1]]],tail=V.create(fake,[{type:'pot',n:0,pocket:0,step:4}],P.POCKETS);assert(tail.endTick>1);assert(!tail.ballsAt(2)[0].potted);assert(tail.ballsAt(tail.endTick)[0].potted);
+console.log('OK: interpolated pocket fall, shrinking, fade, completion and animation tail.');

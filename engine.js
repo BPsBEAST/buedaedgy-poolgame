@@ -16,7 +16,7 @@ function frame(balls){return balls.map(b=>[b.n,+b.x.toFixed(3),+b.y.toFixed(3),b
 function run(s,angle,power,record=false){if(!Number.isFinite(angle)||!Number.isFinite(power)||power<.05||power>1||cue(s).potted)throw Error('Tacada inválida.');
  const balls=s.balls.map(b=>({...b,vx:0,vy:0})),white=balls.find(b=>b.n===0),speed=120+MAX_SPEED*power*power;
  white.vx=Math.cos(angle)*speed;white.vy=Math.sin(angle)*speed;let first=null,railAfter=false,rails=new Set(),potted=[],frames=record?[frame(balls)]:[],events=[],step=0,still=0;
- function event(type,n,extra){if(record&&events.length<160)events.push({type,n,step,...extra})}
+ function event(type,n,extra){if(record&&(type==='pot'||events.length<160))events.push({type,n,step,...extra})}
  function sink(b,i){b.potted=true;b.vx=b.vy=0;potted.push({n:b.n,pocket:i});event('pot',b.n,{pocket:i})}
  function bounce(b){if(first!==null)railAfter=true;rails.add(b.n);event('rail',b.n)}
  for(step=1;step<=MAX_STEPS;step++){
