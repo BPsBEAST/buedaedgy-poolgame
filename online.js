@@ -1,0 +1,14 @@
+'use strict';
+window.openPoolOnline=function(stage,home){
+const {el,box,btn,heading,panel,back,field,mount}=window.UI,os=window.buedaedgy;let active=true,room=null,controller=null,busy=false,polling=false,timer,unblock,epoch=0;
+const msg=el('p','','error');function stop(){if(!active)return;active=false;clearInterval(timer);clearTimeout(unblock);controller?.dispose();home()}
+if(!os?.poolRoom){mount(stage,panel(back(stop),heading('Jogar online','As salas estarão disponíveis quando o Pool for integrado no OS.')));return}
+if(!os.profile().id){mount(stage,panel(back(stop),heading('Entra na tua conta'),btn('Entrar',()=>os.account(),'primary')));return}
+const call=(op,p={})=>os.poolRoom(op,p);
+function report(t){msg.textContent=t;controller?.report(t)}
+async function send(op,p={}){if(!active||busy)return;busy=true;epoch++;controller?.setBlocked(true);try{const d=await call(op,{...p,revision:room?.revision});if(!active)return;if(op==='leave'){stop();return}if(d?.code)render(d);if(!timer)timer=setInterval(poll,1200)}catch(e){if(active){controller?.setBlocked(false);report(e.message||'Erro de ligação.')}}finally{busy=false}}
+function render(d){if(!active)return;if(room?.code===d.code&&room.revision===d.revision)return;room=d;report('');if(d.phase==='lobby'){controller?.dispose();controller=null;const start=btn('Começar',()=>send('start'),'primary');start.disabled=d.players.length!==2;mount(stage,panel(back(()=>send('leave'),'Sair da sala'),heading('Sala de espera','Partilha o código com um amigo.'),box('roomCode',el('strong',d.code),btn('Copiar',async()=>{try{await navigator.clipboard.writeText(d.code)}catch{report(d.code)}})),box('players',...d.players.map(p=>box('playerRow',window.UI.avatar(p.name),el('strong',p.name),el('span',p.id===d.hostId?'Anfitrião':'')))),...(d.host?[start]:[]),msg));return}
+if(!controller)controller=window.makePoolMatch({side:d.side,player:i=>room.players[i]?.name||'Jogador',action:send,exit:()=>send('leave'),restart:d.host?()=>send('restart'):null});const now=d.serverNow||Date.now();const wait=Math.max(0,d.settleUntil-now);controller.update(d.state,d.replay,{blocked:wait>0,elapsed:d.replay?Math.max(0,now-d.replay.startedAt):0});clearTimeout(unblock);if(wait>0)unblock=setTimeout(()=>controller?.setBlocked(false),wait+50)}
+async function poll(){if(!active||busy||polling||document.hidden)return;polling=true;const e=epoch;try{const d=await call('state');if(active&&!busy&&e===epoch&&d?.code)render(d)}catch(err){if(active&&e===epoch){if(err.roomMissing&&room)stop();else if(!err.roomMissing)report('A restabelecer ligação…')}}finally{polling=false}}
+const code=field('Código da sala','10 caracteres',{maxLength:10,autocomplete:'off'});mount(stage,panel(back(stop),heading('Jogar online','Cria ou entra numa sala privada.'),btn('Criar sala',()=>send('create'),'primary'),code.wrap,btn('Entrar na sala',()=>send('join',{code:code.input.value.trim().toUpperCase()})),msg));timer=setInterval(poll,1200);poll();
+};
