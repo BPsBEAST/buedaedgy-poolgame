@@ -38,10 +38,10 @@ function respotEight(s){let b=s.balls.find(b=>b.n===8);for(let i=0;i<35;i++){let
 function shoot(s,req,record=false){if(s.phase!=='play'||s.ballInHand)throw Error('A partida não está pronta para a tacada.');const angle=Number(req.angle),power=Number(req.power);
  if(!Number.isFinite(angle)||!Number.isFinite(power)||power<.05||power>1)throw Error('Força ou direção inválida.');
  const called=Number.isInteger(req.pocket)&&req.pocket>=0&&req.pocket<6?req.pocket:null,eligible=onEight(s);
- if(eligible&&called===null)throw Error('Escolhe a caçapa para a bola 8.');
+ if(eligible&&called===null)throw Error('Escolhe o buraco para a bola 8.');
  const f=run(s,normAngle(angle),power,record),n=clone(s);n.balls=f.balls;n.shotNo++;const player=s.turn,objects=f.potted.filter(x=>x.n!==0),eight=objects.find(x=>x.n===8),scratch=f.potted.some(x=>x.n===0);
- let foul=null;if(scratch)foul='Branca encaçapada';else if(f.first===null)foul='Sem contacto';else if(s.breakShot){if(!objects.length&&f.rails.filter(x=>x!==0).length<4)foul='Abertura insuficiente'}else if(!legalTarget(s,f.first))foul='Primeiro contacto ilegal';else if(!objects.length&&!f.railAfter)foul='Sem tabela após contacto';
- if(eight&&!s.breakShot){n.phase='end';n.winner=eligible&&!foul&&called===eight.pocket?player:other(player);n.reason=n.winner===player?'Bola 8 na caçapa escolhida':foul?'Bola 8 com falta':!eligible?'Bola 8 antes do tempo':'Caçapa errada';}
+ let foul=null;if(scratch)foul='Branca embolsada';else if(f.first===null)foul='Sem contacto';else if(s.breakShot){if(!objects.length&&f.rails.filter(x=>x!==0).length<4)foul='Abertura insuficiente'}else if(!legalTarget(s,f.first))foul='Primeiro contacto ilegal';else if(!objects.length&&!f.railAfter)foul='Sem tabela após contacto';
+ if(eight&&!s.breakShot){n.phase='end';n.winner=eligible&&!foul&&called===eight.pocket?player:other(player);n.reason=n.winner===player?'Bola 8 no buraco escolhido':foul?'Bola 8 com falta':!eligible?'Bola 8 antes do tempo':'Buraco errado';}
  if(eight&&s.breakShot)respotEight(n);
  if(!foul&&!s.breakShot&&!s.groups[player]&&n.phase!=='end'){const firstGroup=objects.find(x=>group(x.n));if(firstGroup){n.groups[player]=group(firstGroup.n);n.groups[other(player)]=n.groups[player]==='solids'?'stripes':'solids'}}
  const kept=!foul&&objects.some(x=>x.n!==8&&(s.breakShot||!n.groups[player]||group(x.n)===n.groups[player]));
