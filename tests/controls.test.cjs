@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict'),C=require('../controls');
+const rect={left:700,width:160};
+assert.equal(C.percentAt(700,rect),5);assert.equal(C.percentAt(860,rect),100);
+assert.equal(C.percentAt(780,rect),53);assert.equal(C.percentAt(999,rect),100);
+let events={},value=55,values=[];
+const input={min:'5',max:'100',value:'55',disabled:false,style:{setProperty(){}},addEventListener(n,f){events[n]=f},getBoundingClientRect(){return rect},setPointerCapture(){},focus(){}};
+C.bindRange(input,v=>{value=v;values.push(v)});
+const p=(type,x,id=1)=>events[type]({type,pointerId:id,button:0,clientX:x,pointerType:'touch',preventDefault(){}});
+p('pointerdown',712);assert(value<=6);p('pointermove',843);assert(value>90);p('pointerup',780);assert.equal(value,53);p('pointermove',860);assert.equal(value,53);
+const t=(type,x,id=9)=>events[type]({type,changedTouches:[{identifier:id,clientX:x}],preventDefault(){}});
+t('touchstart',860);assert.equal(value,100);t('touchmove',700);assert.equal(value,5);t('touchend',780);assert.equal(value,53);
+input.disabled=true;p('pointerdown',700);t('touchstart',700);assert.equal(value,53);
+input.disabled=false;input.value='80';events.input();assert.equal(value,80);
+console.log('OK: power tap, pointer drag/release, iOS touch fallback, offset, bounds, disabled and native input.');

@@ -138,7 +138,7 @@ html,body{height:100%;margin:0}body{display:flex;flex-direction:column;min-heigh
 .mobileOptionList{display:grid;gap:8px;margin-top:12px}
 .mobileOptionList button{min-height:44px;text-align:left}
 @media (orientation:landscape) and (max-height:560px) and (max-width:1200px){
-  body.playing{height:var(--pool-available-height,100dvh);height:min(100dvh,var(--pool-available-height,100dvh));max-height:var(--pool-available-height,100dvh);overflow:hidden}
+  body.playing{overflow:hidden}
   body.playing>header{display:none}
   .playing main{flex:1 1 0;min-height:0;width:100%;max-width:none;max-height:100%;padding:max(3px,env(safe-area-inset-top)) max(5px,env(safe-area-inset-right)) max(3px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left));overflow:hidden}
   .playing #stage{height:100%;min-height:0;max-height:100%;overflow:hidden}
@@ -157,7 +157,7 @@ html,body{height:100%;margin:0}body{display:flex;flex-direction:column;min-heigh
   .turnSub{font-size:10px;line-height:1.15}
   .poolTableArea{grid-column:1;grid-row:2;min-height:0;min-width:0;display:block;position:relative;overflow:hidden;isolation:isolate}
   .poolCanvas{position:absolute;inset:0;width:100%;height:100%;max-width:100%;max-height:100%}
-  .poolBottom{grid-column:2;grid-row:2;min-width:0;min-height:0;max-height:100%;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:0 2px 0 0;overflow:auto;scrollbar-width:none;overscroll-behavior:contain}
+  .poolBottom{grid-column:2;grid-row:2;min-width:0;min-height:0;max-height:100%;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:0 2px 0 0;overflow:visible;overscroll-behavior:none}
   .poolBottom::-webkit-scrollbar{display:none}
   .matchInfo{flex:none;min-height:0;display:grid;gap:3px;justify-content:stretch;justify-items:stretch}
   .poolNotice{font-size:10px;line-height:1.2;text-align:left;overflow-wrap:anywhere;display:block;margin:0}
@@ -218,7 +218,7 @@ html,body{height:100%;margin:0}body{display:flex;flex-direction:column;min-heigh
   body.playing main{
     position:fixed;inset:auto;top:var(--pool-viewport-top,0px);left:var(--pool-viewport-left,0px);
     margin:0;flex:none;box-sizing:border-box;width:min(100vw,var(--pool-available-width,100vw));
-    height:var(--pool-available-height,100dvh);height:min(100svh,100dvh,var(--pool-available-height,100dvh));
+    height:var(--pool-available-height,100dvh);
     max-height:var(--pool-available-height,100dvh);overflow:hidden;
     padding:3px max(5px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left));
   }
@@ -226,4 +226,43 @@ html,body{height:100%;margin:0}body{display:flex;flex-direction:column;min-heigh
   .poolMatch{grid-template-rows:auto minmax(0,1fr)}
   .poolTableArea{min-height:0;height:100%;max-height:100%;overflow:hidden}
   .poolCanvas{inset:auto;top:0;left:0;right:auto;bottom:auto;max-width:100%;max-height:100%;object-fit:contain}
+}
+
+
+/* One continuous background, including the visual viewport offset and Safari safe areas. */
+html.pool-playing,html.pool-playing body,html.pool-playing main{background:#0c1115}
+.playing .poolMatch,.playing .poolTop,.playing .poolTableArea,.playing .poolBottom{background:#0c1115}
+.playing .poolTop{position:relative;z-index:2}
+.playing .poolBottom{position:relative;z-index:2}
+.playing .poolControls,.playing .utilityRow{position:relative;touch-action:manipulation}
+.playing .powerControl input[type=range]{width:100%;margin:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;position:relative;z-index:1}
+.playing .powerControl input[type=range]:disabled{opacity:.45}
+.playing .powerControl input[type=range]:focus:not(:focus-visible){outline:none;box-shadow:none}
+@media (orientation:landscape) and (max-height:560px) and (max-width:1200px){
+  .playing main{isolation:isolate;touch-action:manipulation}
+  .playing .poolMatch{animation:none;transform:none;translate:none;scale:none}
+  .playing .poolTableArea{z-index:0}
+  .playing .poolBottom{overflow:visible;justify-content:center;touch-action:manipulation}
+  .playing .poolControls{width:100%}
+  .playing .poolControls button,.playing .utilityRow button{transform:none}
+  .playing .powerControl input[type=range]{min-height:36px;height:36px}
+  /* Use measured visible height, not just CSS layout viewport height. */
+  .pool-short .playing .poolBottom{gap:4px;justify-content:center}
+  .pool-short .playing .poolControls{gap:4px;padding:5px}
+  .pool-short .playing .aimBtn{min-height:28px}
+  .pool-short .playing .powerControl input[type=range]{min-height:32px;height:32px}
+  .pool-short .playing .shootButton{min-height:36px}
+  .pool-short .playing .utilityRow button{min-height:29px}
+  .pool-tiny .playing .poolSeat{padding:3px;gap:4px}
+  .pool-tiny .playing .poolSeat .avatar{width:25px;height:25px}
+  .pool-tiny .playing .poolTop .seatInfo>span{display:none}
+  .pool-tiny .playing .poolControls{gap:3px;padding:4px}
+  .pool-tiny .playing .poolBottom{gap:3px}
+  .pool-tiny .playing .aimControl small{display:none}
+  .pool-tiny .playing .aimBtn{min-height:25px}
+  .pool-tiny .playing .powerControl input[type=range]{min-height:30px;height:30px}
+  .pool-tiny .playing .shootButton{min-height:32px}
+  .pool-tiny .playing .utilityRow button{min-height:26px}
+  .pool-tiny .playing .pocketOptions span{display:none}
+  .pool-tiny .playing .pocketOptions button{min-height:19px}
 }

@@ -10,3 +10,8 @@ Repo novo BPsBEAST/buedaedgy-poolgame, main. Referências: OS AGENTS.md, START_H
 - Rotação esférica visual por quaterniões (distância/raio, eixo perpendicular à trajetória), medallhões e riscas projetados na esfera, reflexos fixos; orientação preservada entre tacadas. Ponto discreto na branca para tornar o movimento legível. Sprites pequenos em cache, sem WebGL nem dependências.
 - Animação de caçapa em duas fases: aproximação ao centro e queda acelerada sob o rebordo, com redução de tamanho, escurecimento e desaparecimento tardio. Replay prolongado até ao fim da queda, margem de bloqueio online correspondente; regras e motor físico intactos.
 - Mantida a interface landscape existente. Testes automatizados de continuidade, rotação e queda; validação em iPhone físico pendente.
+
+## Correções landscape — cabeçalho e força
+- Fundo contínuo no documento, área da partida e cabeçalho, com cor do Chrome/Safari alinhada. Layout de jogo sem transformação de entrada.
+- Barra de força com captura de pointer, fallback touch não passivo para WebKit, clique direto e suporte ao input nativo/teclado. Controlos à frente do Canvas e painel sem scroll; compactação segundo altura visível medida.
+- Testes de coordenadas, eventos táteis, estado desativado e viewport. Validação num iPhone físico ainda pendente.
