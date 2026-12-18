@@ -20,3 +20,8 @@ Repo novo BPsBEAST/buedaedgy-poolgame, main. Referências: OS AGENTS.md, START_H
 - Removido o posicionamento fixo do main, a compensação manual de offset do visualViewport e o segundo ajuste de posição/tamanho do canvas. O jogo ocupa uma única grelha no fluxo normal; a altura visível apenas limita o tamanho. Sem transformações dos botões durante toque horizontal.
 - Conversão de apontar usa o retângulo real e proporção exata do backing store do canvas, sem misturar coordenadas do ecrã/viewport. Retrato e motor de jogo mantidos.
 - Testes de coordenadas fracionárias, offsets Safari e dimensões; validação WebKit em dispositivo físico pendente.
+
+## Cabeçalho e opções landscape
+- Cabeçalho buedaedgy restaurado em linha compacta de 32px, no fluxo normal; área de jogo com linhas explícitas de grid e limite svh/dvh para reservar espaço ao cabeçalho, aos controlos e à zona inferior do ecrã.
+- Opções horizontais passam a painel lateral no fluxo, sem diálogo nativo/overlay para o menu. X é botão normal; regras e histórico mantêm diálogo sem transformações de entrada no landscape.
+- Física, replay e slider de força mantidos. Testes automatizados executados; confirmação visual iPhone pendente.

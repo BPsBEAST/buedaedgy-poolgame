@@ -139,7 +139,19 @@ html,body{height:100%;margin:0}body{display:flex;flex-direction:column;min-heigh
 .mobileOptionList button{min-height:44px;text-align:left}
 @media (orientation:landscape) and (max-height:560px) and (max-width:1200px){
   body.playing{overflow:hidden}
-  body.playing>header{display:none}
+  body.playing>header{
+    display:flex;position:relative;flex:none;height:32px;min-height:32px;
+    gap:6px;padding:0 max(8px,env(safe-area-inset-right)) 0 max(8px,env(safe-area-inset-left));
+    background:#0c1115;backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:1px solid #ffffff0f;
+  }
+  body.playing>header .brand{font-size:17px;letter-spacing:-.7px;margin-right:auto}
+  body.playing>header .edition{display:none}
+  body.playing>header .backHub,body.playing>header #accountPreview,body.playing>header #help{
+    width:28px;height:28px;min-height:28px;padding:0;border-radius:8px;transform:none;scale:1;
+  }
+  body.playing>header #accountPreview span{display:none}
+  body.playing>header svg{width:15px;height:15px}
+  body.playing>header .backHub{margin-left:0}
   .playing main{flex:1 1 0;min-height:0;width:100%;max-width:none;max-height:100%;padding:max(3px,env(safe-area-inset-top)) max(5px,env(safe-area-inset-right)) max(3px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left));overflow:hidden}
   .playing #stage{height:100%;min-height:0;max-height:100%;overflow:hidden}
   .poolMatch{display:grid;grid-template-columns:minmax(0,1fr) clamp(124px,20vw,182px);grid-template-rows:minmax(0,auto) minmax(0,1fr);gap:3px 6px;max-width:none;height:100%;min-height:0;min-width:0}
@@ -219,19 +231,20 @@ html,body{height:100%;margin:0}body{display:flex;flex-direction:column;min-heigh
   html.pool-playing{overflow:hidden;overscroll-behavior:none}
   body.playing{
     height:var(--pool-available-height,100dvh);
-    height:min(100dvh,var(--pool-available-height,100dvh));
+    height:min(100svh,100dvh,var(--pool-available-height,100dvh));
     max-height:var(--pool-available-height,100dvh);
     min-height:0;overflow:hidden;overscroll-behavior:none;
+    display:grid;grid-template-rows:32px minmax(0,1fr);grid-template-columns:minmax(0,1fr);
   }
   body.playing main{
-    position:static;inset:auto;margin:0 auto;flex:1 1 0;
+    position:static;inset:auto;margin:0 auto;flex:none;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);
     box-sizing:border-box;width:min(100%,var(--pool-available-width,100%));
     height:auto;max-height:100%;min-height:0;overflow:hidden;
-    padding:max(3px,env(safe-area-inset-top)) max(5px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left));
+    padding:max(3px,env(safe-area-inset-top)) max(5px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left));
   }
-  .playing #stage,.poolMatch{width:100%;height:100%;min-height:0;max-height:100%}
-  .poolMatch{grid-template-rows:auto minmax(0,1fr)}
-  .poolTableArea{min-height:0;height:100%;max-height:100%;overflow:hidden}
+  .playing #stage{grid-column:1;grid-row:1;display:grid;grid-template-rows:minmax(0,1fr);width:100%;height:auto;min-height:0;max-height:100%}
+  .playing .poolMatch{width:100%;height:auto;min-height:0;max-height:100%;grid-template-rows:auto minmax(0,1fr);margin:0}
+  .playing .poolTableArea{min-height:0;height:auto;max-height:100%;overflow:hidden}
   .poolCanvas{inset:0;width:100%;height:100%;max-width:100%;max-height:100%}
 }
 
@@ -275,4 +288,19 @@ html.pool-playing,html.pool-playing body,html.pool-playing main{background:#0c11
   .pool-tiny .playing .utilityRow button{min-height:26px}
   .pool-tiny .playing .pocketOptions span{display:none}
   .pool-tiny .playing .pocketOptions button{min-height:19px}
+}
+
+/* Inline landscape options: no native dialog top-layer or translated hitbox. */
+.poolOptionsPanel{display:none}
+.poolDialogClose{font-size:28px;line-height:1;color:#bdd2f6}
+@media (orientation:landscape) and (max-height:560px) and (max-width:1200px){
+  .playing .poolBottom.optionsOpen>.matchInfo,.playing .poolBottom.optionsOpen>.poolControls,.playing .poolBottom.optionsOpen>.utilityRow{display:none}
+  .playing .poolBottom.optionsOpen>.poolOptionsPanel{display:grid;gap:6px;padding:8px;background:#101217;border:1px solid #ffffff14;border-radius:12px}
+  .poolOptionsHead{display:flex;align-items:center;justify-content:space-between;font-size:13px}
+  .poolOptionsClose{font-size:23px;line-height:1;width:32px;min-height:32px;padding:0;display:grid;place-items:center;color:#bdd2f6}
+  .poolOptionsPanel .mobileOptionList{margin-top:0;gap:4px}
+  .poolOptionsPanel .mobileOptionList button{min-height:32px;padding:6px;font-size:11px}
+  .poolOptionsPanel button,.poolOptionsPanel button:active,body.playing dialog button,body.playing dialog button:active{transform:none;scale:1;translate:none}
+  body.playing dialog[open]{animation:none;transform:none;scale:1;translate:none;max-height:calc(var(--pool-available-height,100dvh) - 24px);overflow:auto}
+  body.playing dialog::backdrop{backdrop-filter:none;-webkit-backdrop-filter:none}
 }
