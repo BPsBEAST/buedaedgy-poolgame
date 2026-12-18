@@ -14,3 +14,6 @@ Layout exclusivo para ecrãs horizontais baixos: cabeçalho ocultado durante a p
 
 ## v0.1.3 — Ajuste horizontal e queda das bolas
 Altura real do viewport visível, área da mesa isolada, controlos compactados e utilitários num único menu em modo horizontal. A bola agora desloca-se ao centro do buraco e encolhe/desvanece progressivamente por cerca de 220 ms, sem alterar a física. Eventos de bolas embolsadas são preservados na gravação. Testes do replay visual e motor em Node; validação em ecrã físico pendente.
+
+## v0.1.4 — Ajuste após captura iPhone horizontal
+A partida horizontal usa um contentor fixo no viewport visível (limites de innerHeight, clientHeight, visualViewport, e lado curto do ecrã). O Canvas é limitado também pelos limites visíveis reais, com 12 px de margem, incluindo ao rodar ou mudar barras do browser. Nenhuma alteração à física, às bolas ou à animação anterior. Testes geométricos em Node e regressão do motor/replay. Validação visual no equipamento do utilizador pendente.

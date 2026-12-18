@@ -212,3 +212,18 @@ html,body{height:100%;margin:0}body{display:flex;flex-direction:column;min-heigh
   .poolNotice{font-size:9px}
   .pocketOptions button{min-height:19px}
 }
+
+/* Safety fit: a webview/Safari may report a layout viewport taller than the visible area. */
+@media (orientation:landscape) and (max-height:560px) and (max-width:1200px){
+  body.playing main{
+    position:fixed;inset:auto;top:var(--pool-viewport-top,0px);left:var(--pool-viewport-left,0px);
+    margin:0;flex:none;box-sizing:border-box;width:min(100vw,var(--pool-available-width,100vw));
+    height:var(--pool-available-height,100dvh);height:min(100svh,100dvh,var(--pool-available-height,100dvh));
+    max-height:var(--pool-available-height,100dvh);overflow:hidden;
+    padding:3px max(5px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left));
+  }
+  .playing #stage,.poolMatch{width:100%;height:100%;min-height:0;max-height:100%}
+  .poolMatch{grid-template-rows:auto minmax(0,1fr)}
+  .poolTableArea{min-height:0;height:100%;max-height:100%;overflow:hidden}
+  .poolCanvas{inset:auto;top:0;left:0;right:auto;bottom:auto;max-width:100%;max-height:100%;object-fit:contain}
+}
