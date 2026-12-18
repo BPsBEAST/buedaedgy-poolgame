@@ -8,3 +8,6 @@ Repo novo BPsBEAST/buedaedgy-poolgame, main. Referências: OS AGENTS.md, START_H
 
 ## v0.1.1 — Português de Portugal
 Terminologia de bilhar em PT-PT: Dar tacada, embolsar, buraco; interface, regras, mensagens e testes atualizados. Sem alterações à física ou ao OS.
+
+## v0.1.2 — Modo horizontal móvel
+Layout exclusivo para ecrãs horizontais baixos: cabeçalho ocultado durante a partida, jogadores compactos no topo, mesa máxima à esquerda e força/mira/tacada/utilitários à direita. Botões, seleção de buraco e mensagens adaptados a alturas pequenas. CSS apenas; motor e JS intactos. Validação visual em dispositivo físico pendente.

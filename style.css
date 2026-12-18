@@ -131,3 +131,66 @@ html,body{height:100%;margin:0}body{display:flex;flex-direction:column;min-heigh
 @media(max-width:850px){main{width:94%;padding:14px 0}.intro h1{font-size:42px}.intro{margin-bottom:14px}.playing main{width:97%;padding:5px 0}.poolTop{grid-template-columns:1fr 1fr;gap:5px}.poolTurn{grid-column:1/3;grid-row:2;padding:3px;gap:3px}.poolSeat{padding:5px;gap:5px;border-radius:11px}.poolSeat .avatar{width:31px;height:31px;font-size:11px}.seatInfo{gap:2px}.seatInfo>strong{font-size:12px}.seatInfo>span{font-size:10px}.ballsRow{gap:2px;min-height:13px}.miniBall{width:13px;height:13px;font-size:7px}.miniBall:before{width:8px;height:8px}.turnLine{font-size:17px}.turnSub{font-size:11px}.poolMatch{gap:3px}.poolBottom{gap:4px}.poolControls{grid-template-columns:72px minmax(80px,1fr) 91px;gap:8px;padding:6px;border-radius:12px}.aimButtons{gap:3px}.aimBtn{min-height:32px;font-size:15px}.shootButton{min-height:42px;font-size:14px;padding:6px}.powerValue{font-size:11px}.aimControl small,.powerControl small{font-size:8px;letter-spacing:.6px}.powerControl input[type=range]{min-height:22px;height:22px}.poolNotice{font-size:11px}.matchInfo{gap:4px;min-height:15px}.pocketOptions span{font-size:10px}.pocketOptions button{min-height:27px;min-width:27px}.utilityRow{gap:4px}.utilityRow button{min-height:29px;padding:4px 7px;font-size:10px}.choice{min-height:120px}}
 @media(max-height:500px) and (min-width:600px){.playing main{width:98%;padding:3px 0}.poolTop{grid-template-columns:1fr .8fr 1fr;gap:6px}.poolTurn{grid-column:auto;grid-row:auto}.poolSeat{padding:4px;gap:4px}.poolSeat .avatar{width:27px;height:27px}.poolBottom{gap:2px}.poolControls{padding:4px 9px;grid-template-columns:110px 1fr 120px}.aimControl small,.powerControl small{display:none}.powerValue{position:absolute;right:4px;top:-9px;font-size:9px}.powerControl{position:relative;gap:0}.shootButton{min-height:35px}.utilityRow button{min-height:25px;padding:2px 7px}.matchInfo{min-height:14px}.poolNotice{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.poolResult.show{animation:none}.poolSeat{transition:none}}
+
+/* Mobile landscape: put controls beside the full-width table, not below it. */
+@media (orientation:landscape) and (max-height:520px) and (max-width:1100px){
+  body.playing>header{display:none}
+  .playing main{width:100%;max-width:none;padding:4px max(5px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left));overflow:hidden}
+  .playing #stage{height:100%;min-height:0;max-height:100%;overflow:hidden}
+  .poolMatch{display:grid;grid-template-columns:minmax(0,1fr) clamp(132px,22vw,190px);grid-template-rows:auto minmax(0,1fr);gap:4px 8px;max-width:none;height:100%;min-height:0;min-width:0}
+  .poolTop{grid-column:1/-1;grid-row:1;grid-template-columns:minmax(0,1fr) minmax(106px,.9fr) minmax(0,1fr);gap:5px;align-items:stretch}
+  .poolTurn{grid-column:2;grid-row:1;align-self:center;gap:2px;padding:2px 3px}
+  .poolSeat{min-width:0;min-height:0;gap:5px;padding:3px 6px;border-radius:10px;overflow:hidden}
+  .poolSeat .avatar{width:29px;height:29px;font-size:10px;border-radius:8px}
+  .seatInfo{gap:1px}
+  .seatInfo>strong{font-size:12px;line-height:1.15}
+  .seatInfo>span{font-size:9px;line-height:1.2}
+  .ballsRow{gap:3px;flex-wrap:nowrap;min-height:11px}
+  .miniBall{width:11px;height:11px;font-size:6px}
+  .miniBall:before{width:7px;height:7px}
+  .turnLine{font-size:clamp(12px,2.1vw,17px)}
+  .turnSub{font-size:10px;line-height:1.15}
+  .poolTableArea{grid-column:1;grid-row:2;min-height:0;min-width:0;display:block;position:relative;overflow:hidden}
+  .poolCanvas{position:absolute;inset:0;width:100%;height:100%;max-width:100%;max-height:100%}
+  .poolBottom{grid-column:2;grid-row:2;min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:0 2px 0 0}
+  .matchInfo{flex:none;min-height:0;display:grid;gap:4px;justify-content:stretch;justify-items:stretch}
+  .poolNotice{font-size:10px;line-height:1.2;text-align:left;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  .pocketOptions{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;width:100%}
+  .pocketOptions span{grid-column:1/-1;font-size:9px;line-height:1.1}
+  .pocketOptions button{min-width:0;min-height:23px;padding:0;font-size:10px}
+  .poolControls{display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:8px;border-radius:12px;min-width:0;flex:none}
+  .aimControl,.powerControl{display:grid;gap:3px;min-width:0}
+  .aimControl small,.powerControl small{display:block;font-size:9px;letter-spacing:.5px}
+  .aimButtons{gap:5px}
+  .aimBtn{min-height:32px;font-size:17px;padding:2px}
+  .powerHead{align-items:center}
+  .powerValue{position:static;font-size:12px}
+  .powerControl input[type=range]{min-height:30px;height:30px;touch-action:none}
+  .shootButton{min-height:43px;padding:5px 3px;font-size:14px;white-space:normal;line-height:1.1}
+  .utilityRow{display:grid;grid-template-columns:1fr 1fr;gap:3px}
+  .utilityRow button{min-width:0;min-height:30px;padding:3px 2px;font-size:10px;line-height:1.05;white-space:normal}
+  .poolResult{padding:10px;gap:5px}
+  .poolResult svg{width:34px;height:34px}
+  .poolResult h2{font-size:clamp(18px,3vw,32px)}
+  .poolResult p{font-size:12px}
+  .poolResult .actions{margin-top:4px}
+}
+@media (orientation:landscape) and (max-height:350px) and (max-width:1100px){
+  .poolMatch{gap:3px 5px}
+  .poolSeat{padding:3px 5px}
+  .poolSeat .avatar{width:25px;height:25px}
+  .poolBottom{justify-content:space-between;gap:3px}
+  .poolControls{gap:4px;padding:5px}
+  .aimBtn{min-height:26px;font-size:15px}
+  .powerControl input[type=range]{min-height:25px;height:25px}
+  .shootButton{min-height:36px;font-size:12px}
+  .utilityRow button{min-height:24px;padding:2px}
+  .poolNotice{-webkit-line-clamp:1;font-size:9px}
+  .pocketOptions span{font-size:8px}
+  .pocketOptions button{min-height:19px}
+}
+@media (orientation:landscape) and (max-height:280px) and (max-width:1100px){
+  .poolBottom{justify-content:flex-start;overflow:auto;scrollbar-width:thin}
+  .aimControl small{display:none}
+  .poolTop .seatInfo>span{display:none}
+}
